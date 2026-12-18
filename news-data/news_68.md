@@ -1,0 +1,11 @@
+Kubernetes 1.38 makes coordinated scheduling substantially more usable for distributed jobs. In a December 17 technical update, the Kubernetes release team confirmed that the full workload-aware scheduling core has reached Beta. Topology-aware scheduling and CompositePodGroup now join the existing Beta support for gang scheduling and workload-aware preemption.
+
+The practical change is that a scheduler can treat a group of Pods as one workload instead of making isolated decisions. A training job can require a minimum number of workers, keep them within one rack or zone, and avoid starting a partial job that cannot make progress. CompositePodGroup adds a hierarchy for workloads made of several related groups, while improved preemption ranking tries to evict fewer and cheaper victims when making room.
+
+The controller story is also becoming consistent. Job integration is Beta in 1.38, and controller-facing scheduling building blocks move to the stable scheduling API package. Deployment and ReplicaSet integration appears for the first time, but remains Alpha and requires the Recreate strategy for gang scheduling.
+
+Beta does not mean enabled. GenericWorkload, TopologyAwareWorkloadScheduling, CompositePodGroup and WorkloadWithJob are disabled by default, as is the scheduling v1beta1 API group. An especially important operational detail is that the API server can silently discard fields controlled by a disabled gate. A successful create request therefore does not prove that topology constraints were stored. Teams evaluating the feature should read the object back and assert the resulting fields in an automated test.
+
+Upgrades from 1.37 need targeted checks. The old PodGroupPreemptionPolicy gate was removed, and leaving it in component flags can prevent startup. Topology-aware scheduling now evaluates an adaptive subset of placements unless percentageOfPlacementsToScore is set to 100. A safe pilot should use a non-production cluster, inspect PodGroup conditions for unschedulable reasons, test one gang job across realistic topology labels, and measure both placement latency and disruption before enabling the gates more broadly.
+
+https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/
