@@ -1,0 +1,11 @@
+Google Cloud made PostgreSQL 19 available in Cloud SQL as a preview on December 17. The upstream database release is generally available, but the managed Cloud SQL offering is still a pre-GA service. Google documents PostgreSQL 18.6 as the default managed version, so version 19 should currently be treated as an evaluation target rather than a routine production upgrade.
+
+The release changes several operational bottlenecks. PostgreSQL 19 replaces a fixed asynchronous I/O worker pool with workers that scale between configured minimum and maximum values. The new pg_aios view and I/O details in EXPLAIN ANALYZE make it possible to see whether prefetching is keeping storage busy or whether backends are still waiting synchronously.
+
+Maintenance also becomes more flexible. A single autovacuum worker can use parallel workers, and a new scoring view exposes which tables are being prioritized. Native REPACK can rewrite bloated tables, while REPACK CONCURRENTLY keeps reads and writes available during the operation. That does not remove the need for capacity planning: an online rewrite still consumes I/O, CPU and temporary space, so teams should benchmark it against their own maintenance windows.
+
+Application developers get two changes that can simplify common workarounds. WAIT FOR LSN lets a session on a standby wait until a chosen WAL position has been replayed, providing an explicit way to achieve read-your-writes behavior after a primary write. INSERT ON CONFLICT DO SELECT can return existing data for a duplicate key without performing a no-op update. Logical replication can also synchronize sequence values, and logical decoding can be enabled dynamically when the server is already using replica-level WAL.
+
+A sensible trial is to create a separate Cloud SQL preview instance, restore a representative dataset, and replay both peak queries and maintenance jobs. Measure AIO wait counts, autovacuum behavior, replica wait latency and concurrent repack impact. Also compare required extensions and database flags with the preview support list. Only after Google promotes PostgreSQL 19 to general availability should teams evaluate a production migration window and rollback plan.
+
+https://cloud.google.com/blog/products/databases/postgresql-19-now-available-on-cloud-sql
