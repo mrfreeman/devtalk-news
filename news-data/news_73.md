@@ -1,0 +1,17 @@
+The crates.io team announced on December 18 that two API behaviors will change on February 1, 2027. The default crate-details response will no longer include versions, keywords or categories, and the versions endpoint will always be paginated. This affects custom dependency dashboards, release trackers, mirrors and security tools that call the public API directly. Cargo does not use these endpoints and will continue to work normally.
+
+Today, a crate-details request can return every published version and its full feature list. After the change, those three fields will be null unless supported data is requested explicitly. Requests that try to include versions or the full response through the old endpoint will receive a 400 error. The separate versions endpoint will return 10 entries by default, with a maximum page size of 100.
+
+The easy failure mode is silent rather than dramatic. A client that reads only the first versions page may still produce valid JSON and successful status codes while missing older releases. The next-page value is a query string, not a complete URL, so pagination code must resolve it against the same endpoint and continue until the value is null. Each page is also a separate API request, and the crates.io data policy limits clients to one request per second.
+
+The Rust Blog announcement says the crate-details endpoint receives roughly 62 million requests each week. Basic metadata is about 1 kB, but responses for crates with hundreds of releases can reach several megabytes. Returning a bounded payload is therefore both an infrastructure change and a warning that API consumers should request only the data they use.
+
+For version discovery, the recommended option is the crates.io sparse index. One index file contains all versions of a crate together with dependencies, feature definitions, checksums, yanked state, minimum supported Rust version and publication time. It has no rate limit and is already the data source used by Cargo. The REST API remains appropriate for information absent from the index, including descriptions, licenses and download counts.
+
+Teams can migrate before the deadline because the new access patterns already work. First, make decoders accept null for versions, keywords and categories. Next, inventory every consumer that assumes an unbounded versions array. If the sparse index covers the required fields, switch version enumeration there. Otherwise request up to 100 versions per page and follow every next-page value while respecting the rate limit.
+
+A useful regression test starts with a crate that has more than 100 releases. Compare the number of versions collected by the old client, the paginated client and the sparse index, then include a yanked release and an older minimum Rust version in the assertions. Also test a crate metadata response with the three fields set to null. This catches the common case where a typed model treats a previously present array as mandatory.
+
+The deadline leaves several weeks, but the change is likely to expose assumptions hidden in small internal scripts rather than in mainline Rust builds. Treat the migration as a data-contract update: record which fields are actually required, add completeness checks, and monitor the collected version count after deployment. That is more reliable than increasing the page size and hoping the first page remains sufficient.
+
+https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/
