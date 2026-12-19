@@ -1,0 +1,27 @@
+Google Cloud introduced SpannerCG on December 19 as an open-source code-graph indexer and MCP tool for AI coding agents. Instead of making an agent repeatedly scan entire files to understand a repository, the system builds a graph of symbols, definitions, call paths and cross-repository dependencies, then returns targeted code slices and impact paths.
+
+The tool is designed for large codebases where navigation can consume a substantial part of an agent session. Google says its internal A/B tests on open-source repositories showed up to 50% fewer tokens and up to 65% fewer tool calls compared with standard agent file search. Those are vendor benchmarks, not a guarantee. Google also states that results varied with repository structure, programming language, model reasoning effort and the output limits of the agent harness.
+
+SpannerCG separates source processing from graph storage. Parsing runs locally or in a CI pipeline, while structural graph metadata is stored in a customer-managed Spanner instance. Google says source files remain inside the organization's environment. That distinction matters, but graph metadata can still reveal sensitive architecture, names and relationships. Teams should apply the same access controls, regional policies, encryption and retention review they would use for other internal engineering indexes.
+
+A platform team first installs the CLI, connects it to a Spanner Enterprise instance and indexes a repository. The generated repository configuration can be committed, while an incremental sync command keeps the graph current after pull requests merge. SpannerCG can also ingest SCIP indexes, which add compiler-verified symbol references when the language toolchain can produce them.
+
+Developers then connect a supported coding agent through the provided plugin or use the CLI's MCP connection with another compatible client. Google lists Claude Code, Google Antigravity and OpenAI Codex as examples. The shared index means each developer does not have to rebuild the same repository map for every session.
+
+The practical benefit is not merely shorter prompts. A deterministic graph query can answer questions such as which services call a method, which tests cover a symbol, or which repositories depend on an interface. That can reduce the chance that an agent edits the first matching file while missing a caller in another package. It can also make code review more focused by producing an explicit candidate impact set before any change is written.
+
+Graph context does not replace repository search or tests. Generated code, reflection, runtime dependency injection, configuration-driven routing and dynamic languages can hide relationships that static indexes do not capture. Even compiler-derived references show what is linked in code, not necessarily what is exercised in production. An agent should treat graph results as a navigation aid and validate them with text search, build output, tests and runtime telemetry.
+
+Freshness is another operational constraint. A centralized graph becomes misleading when indexing lags behind the default branch. Teams adopting the tool should measure the delay between a merge and a successful sync, alert on failed indexing jobs and expose the indexed commit SHA to the agent. Without that provenance, a precise graph answer may still describe yesterday's code.
+
+The economic case also needs a full comparison. Lower model-token usage can be offset by Spanner capacity, CI compute, index maintenance and platform support. For an individual repository, a local language server or ordinary search may remain faster and cheaper. The architecture becomes more plausible when many developers and agents repeatedly inspect the same large, multi-repository system.
+
+A useful pilot should compare identical tasks with and without SpannerCG. Track input tokens, tool calls, time to the first correct edit, test success, missed dependencies and infrastructure cost. Include simple symbol lookups, cross-service changes and a task with dynamic behavior. The result should be evaluated by maintainers who know the codebase, not only by whether the agent produced a patch.
+
+Access should initially be read-only and limited to a small repository set. The MCP connection should receive only the permissions required to query the graph. Indexing credentials belong in CI secret management, and the graph instance should have audit logging. Before indexing a regulated codebase, teams should determine whether symbol names, file paths and dependency edges fall under internal data-handling rules.
+
+Google provides a 90-day Spanner Omni Developer edition option for individuals who want to explore SpannerCG locally. That makes a technical trial possible without immediately committing a production codebase to a managed deployment. It does not remove the need to estimate the production Spanner tier, operational ownership and data-governance requirements.
+
+The engineering conclusion is that SpannerCG offers a concrete alternative to feeding more raw files into a larger context window. Its strongest use case is a stable platform team serving many coding-agent users across related repositories. The right first step is a measured pilot on a representative service, with benchmark claims treated as a hypothesis and the existing build and review process kept as the source of truth.
+
+https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner
