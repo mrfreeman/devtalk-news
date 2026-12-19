@@ -1,0 +1,15 @@
+Microsoft released TypeScript 7.1 as a stable version on December 17. The release is more than a routine language update: it expands what the compiler can understand outside regular TypeScript files, adds a stable ES2026 target and makes an experimental compiler build available for WebAssembly and WASI environments.
+
+The largest architectural change is the content mapper API. Framework tooling can present embedded JavaScript or TypeScript from formats such as Vue, Astro, Svelte, MDX and CSS Modules as virtual source files while preserving mappings back to the original document. That gives command-line checks and editors a shared route to accurate diagnostics, navigation and completion instead of requiring each framework to maintain a separate integration strategy.
+
+There is an important trust boundary. Content mappers are executable packages, so the command-line compiler runs them only when external code execution is explicitly enabled. VS Code also requires workspace trust and mapper permissions. Teams should therefore review and pin mapper dependencies just as they would build plugins, rather than treating a mapper as a passive type declaration.
+
+TypeScript 7.1 also lets ambient module declarations depend on import attributes. A project can describe the type returned when an asset is imported as text, bytes or CSS, and detect when the required attribute is missing. This is useful as runtimes and bundlers move beyond deciding behavior from file extensions alone. The new ES2026 library definitions cover stabilized APIs including precise summation, iterator concatenation, raw JSON helpers and base64 or hexadecimal methods for Uint8Array.
+
+The TypeScript team reports additional compiler and language-server optimizations. In its four-thread, no-emit benchmarks, the MUI documentation codebase completed checks 2.2 times faster than with TypeScript 7.0 and used about 49 percent less memory. Other tested projects showed smaller but still material gains. Those figures are project-specific, so they are a reason to benchmark locally, not a universal upgrade promise.
+
+An experimental WebAssembly package provides a compiler binary that can run in browsers and WASI runtimes, including the command-line compiler and language server. It is useful for web IDEs, isolated analysis services and environments where a native binary is inconvenient, but its experimental label means production consumers should keep a fallback and avoid depending on an unchanged packaging contract.
+
+For an upgrade, create a dedicated branch, pin TypeScript 7.1, run the full type-check and build pipelines, and compare wall time and peak memory with the current version. Projects using single-file components should test an available content mapper in a trusted workspace, then confirm that editor diagnostics and CI diagnostics point to the same original locations. The release announcement from the TypeScript team also notes that some framework mappers are still pre-release, so adopting the compiler does not require adopting every new integration immediately.
+
+https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/
