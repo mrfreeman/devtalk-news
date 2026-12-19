@@ -1,0 +1,31 @@
+Google released a new set of robotics plugins for Antigravity on December 18, combining Gemini Helium with planning, simulation, hardware design and human-robot interaction workflows. The tools are intended to move a robotics task from a prompt into inspectable simulation, reusable code and, for supported hardware, a calibrated physical deployment.
+
+The Robotics Planning and Control plugin adds guided bring-up, live camera inspection and interactive manipulation. In Google's example, an engineer can issue a pick-and-place instruction, let the system inspect camera frames and confirm alignment, then export the calibrated transforms, grasp parameters, computer vision and inverse-kinematics flow as a standalone Python script that can run offline.
+
+Hardware support is not universal. Google lists improved bring-up for SO-101, I2RT YAM and Franka Research 3 Duo, plus guided XLeRobot setup. Robot makers can add new bring-up skills through an OEM contribution path. Teams with a different arm, camera layout or controller should expect integration work instead of assuming the generated workflow will transfer unchanged.
+
+Calibration now has several levels. A developer can start with camera-guided alignment, add a printed ChArUco board to estimate camera extrinsics, table tilt, latency and joint offsets, or run system identification against a real arm to fit MuJoCo friction, inertia and gains. Google reports that ChArUco reduced reprojection error by as much as 51 percent on one robot-arm test, while system identification reduced held-out joint-tracking error by up to 24 percent.
+
+The Robotics Simulation plugin embeds MuJoCo Studio in Antigravity. A natural-language task can produce a scene with reachability checks, collision-free meshes, gravity validation, inverse-kinematics keyframes, draggable objects and a live success score. The practical benefit is not that a prompt replaces a simulator. It is that the generated scene remains visible and testable, giving an engineer somewhere to challenge the assumptions before moving a policy to physical hardware.
+
+The Robotics Hardware Design plugin pairs CAD generation with simulation. It can design printable grippers, fixtures or other parts, check printability and stress, then test clearance, slip and contact forces in MuJoCo. Output can include STL or 3MF files and an offline skill script. A video from a failed physical test can be used as input for another design and simulation pass.
+
+Google's hardware demonstration used a printable ball track and manipulation task. Co-evolving CAD geometry and control achieved 12 collision-free MuJoCo passes out of 12, while the CAD-only and control-only variants achieved none in that setup. Across a 21-task internal benchmark, Google reports that Helium with the plugin raised task pass rate from 71 percent to 100 percent, cut wall time by 71 percent and reduced output tokens by 76 percent.
+
+Those numbers are useful as evidence that the combined workflow can help, but they are not a general robotics benchmark. The comparison changes both the model and the plugin configuration, and some results come from one task or one robot. An engineering evaluation should reproduce a team's own payload, lighting, camera placement, control loop and failure modes instead of treating the published percentages as deployment guarantees.
+
+The Human-Robot Interaction plugin covers another expensive part of prototyping. It can turn short human video clips into gesture libraries, verify motions in MuJoCo and transfer them to hardware. Google also demonstrates audio-synchronized motion. For a production system, generated gestures still need joint-limit checks, collision envelopes, actuator temperature monitoring and an operator-controlled stop path.
+
+All four plugins are available from the Robotics and Hardware Engineering shelf in Antigravity Customizations. Google says the underlying skills are published under the Apache 2.0 license. Developers can choose only the relevant components: simulation for a software-first prototype, planning and control plus simulation for an existing robot, hardware design for printable tooling, or human-robot interaction for gesture work.
+
+A sensible pilot begins in simulation. Define a narrow task with measurable success criteria, seed it with the real robot's geometry and limits, and run adversarial cases such as unreachable targets, occluded objects, bad depth estimates and shifted fixtures. The system should fail visibly and safely before any generated action is allowed to command motors.
+
+The next step is a hardware-in-the-loop boundary. Keep motion speed and force low, require explicit operator approval for the first execution of a new trajectory, and log camera frames, generated code, calibration values and controller feedback together. A successful demonstration without this record is difficult to debug when a later run fails.
+
+Generated offline scripts deserve normal software review. Pin dependencies, isolate hardware credentials, add deterministic limits around velocity and workspace, and keep the simulator configuration beside the code that was exported from it. If a prompt changes CAD and control at the same time, review those changes as one versioned experiment so the team can reproduce the exact physical setup.
+
+The release also highlights a useful separation of responsibilities. A model can accelerate scene authoring, calibration scripts and design alternatives, while physics checks and explicit success criteria provide deterministic gates. Neither layer is sufficient alone. A plausible generated design can violate real-world constraints, and a simulator can validate the wrong model of the hardware.
+
+The Google Developers Blog is the primary source for the release, supported hardware and benchmark claims. For robotics teams, the important change is not merely another model option. Antigravity now packages a path from interactive control through MuJoCo validation to offline code and printable hardware. The best use is a faster engineering loop with stronger verification, not autonomous deployment without human review and physical safety controls.
+
+https://developers.googleblog.com/en/go-agentic-across-robotics-domains-with-gemini-helium-and-google-antigravity/
