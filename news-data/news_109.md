@@ -1,0 +1,9 @@
+MongoDB released version 8.0.0 of its Node.js driver on December 21. The package is available on npm. The MongoDB Node.js team's release notes list Node.js 22.24.0 as the minimum supported runtime, so check the versions in worker containers and database migration jobs as well as the one that runs the web service.
+
+The upgrade can break deployments that build indexes at startup. The driver now forwards all supplied index options to MongoDB for validation. A misspelled option that the old driver silently discarded can now cause an error. For both collection.createIndex and db.createIndex, index settings such as unique go in the second argument. Command settings such as commitQuorum go in the third. The release notes warn that TypeScript can accept a command setting in the second argument even when the server will reject it.
+
+To test the upgrade, run your real index bootstrap against an empty staging database on the same MongoDB Server version you deploy. For example, take a service that creates a unique index and sets a commit quorum. Verify that startup succeeds, then read back the index definition to check that uniqueness is in effect. A test against a populated environment can miss the issue if the bootstrap skips index creation when it finds an existing index.
+
+Check shared libraries that construct ObjectId or Long values, too. The new driver uses BSON 8 and throws if a BSON object created by BSON 7 reaches a filter or a document it has to serialize. MongoDB recommends importing those types from the driver or aligning direct BSON dependencies with version 8. A useful integration test builds a filter with an ObjectId returned from a shared helper and sends it through the upgraded driver. That exercises the package boundary that a test using only strings would miss.
+
+https://github.com/mongodb/node-mongodb-native/releases/tag/v8.0.0
