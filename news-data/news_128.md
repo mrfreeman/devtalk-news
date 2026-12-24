@@ -1,0 +1,7 @@
+Nx released version 24.2.0 on December 23. Its GitHub release notes list two new tasks inferred by the Playwright and Cypress plugins. With the tasks enabled, Nx sets up browser dependencies before running the relevant tests. Playwright downloads its default browsers unless the workspace specifies a smaller set. Cypress installs the binary for the Cypress package version at the workspace root. Neither install task uses the Nx task cache, but the installers can reuse files already present on the machine.
+
+The Nx changelog says the standard migration from an older workspace turns off both inferred tasks. If a team wants Nx to handle installs, it can enable them through the installBrowsers and installBinary plugin options. The Playwright task uses the version installed at the workspace root, so test projects that rely on the task need to use that version too.
+
+A team that runs only headless Chromium can configure the task to fetch just the Chromium headless shell with Playwright 1.49 or later. Try the test job on a clean runner with the old install step removed in that trial. Inspect the Nx task graph and confirm the test starts with the expected browser and system libraries. A warm runner can hide a missing install dependency because it already has the browser. If the CI image supplies the binaries, keeping installation in the image remains an option.
+
+https://github.com/nrwl/nx/releases/tag/24.2.0
