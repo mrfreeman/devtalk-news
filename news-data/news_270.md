@@ -1,0 +1,7 @@
+Version 18.0.0 of json-schema-to-typescript reached npm on December 30. According to the project's GitHub release notes, the json2ts command can now compare freshly generated declarations with files in a checkout without writing to them. Run it with an output path and the --check flag to get a failing exit status and a list of missing or changed files. The upgrade guide lists Node.js 22.19 and TypeScript 4.4 as minimum versions.
+
+The check has a blind spot that matters when a schema is deleted. It compares files the current inputs would generate, so an old declaration left behind by a removed schema can survive. For a repository that publishes declarations, generate into an empty directory during the upgrade and compare the file list as well as the contents. If a schema disappears, this catches an obsolete declaration that would otherwise still ship with the package.
+
+Expect the first regeneration to change some imports even if the schemas are untouched. For example, when two different definitions both ask for the same type name, the generator can now derive names from where the definitions sit in the schema. Compile a downstream consumer against the regenerated declarations before making the check mandatory in CI. The comparison shows whether the files are current, while the consumer build shows whether their exports still work for callers.
+
+https://github.com/bcherny/json-schema-to-typescript/releases/tag/v18.0.0
